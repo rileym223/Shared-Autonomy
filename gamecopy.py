@@ -945,18 +945,18 @@ def draw_bottom_interaction_menu(surface, player_buttons, robot_buttons):
             button.draw(surface)
 
 
-GAME_VIEW_RECT = pygame.Rect(0, 0, 1200, 800)
-INTERACTION_MENU_RECT = pygame.Rect(0, 800, 1200, 200)
-PLAYER_RESTRICTED_ZONE = pygame.Rect(600, 0, 600, 600)
+GAME_VIEW_RECT = pygame.Rect(0, 0, 2400, 1600)
+INTERACTION_MENU_RECT = pygame.Rect(0, 1600, 2400, 400)
+PLAYER_RESTRICTED_ZONE = pygame.Rect(1200, 0, 1200, 1200)
 
-screen = pygame.display.set_mode((1200, 1000))
+screen = pygame.display.set_mode((3200, 2000))
 game_surface = pygame.Surface(GAME_VIEW_RECT.size)
 hud_surface = pygame.Surface(INTERACTION_MENU_RECT.size, pygame.SRCALPHA)
 PLAYER_BOUNDS = GAME_VIEW_RECT.copy()
 
 try:
     bg_raw = pygame.image.load("assests/floorpng.png").convert_alpha()
-    background = pygame.transform.scale(bg_raw, (1200, 800))
+    background = pygame.transform.scale(bg_raw, GAME_VIEW_RECT.size)
 except pygame.error as e:
     print(f"Error loading image: {e}")
     sys.exit()
@@ -987,6 +987,7 @@ class Background(pygame.sprite.Sprite):
     def __init__(self, image_file, location):
         pygame.sprite.Sprite.__init__(self)
         self.image = pygame.image.load(image_file)
+        # self.image = pygame.transform.scale(image_file, GAME_VIEW_RECT.size)
         self.rect = self.image.get_rect()
         self.rect.left, self.rect.top = location
 
@@ -1029,9 +1030,9 @@ class myButton:
 
 # scaled_floor = pygame.transform.scale('assests/floor.png',1200, 850)
 # pygame.image.save(scaled_floor, "scaledfloor.png")
-BackGround = Background('assests/bigfloorv3.png', [0, 0])
-
-
+BackGround = Background('scaled.png', [0, 0])
+BackGround.image = pygame.transform.smoothscale(BackGround.image, GAME_VIEW_RECT.size).convert()
+BackGround.rect = BackGround.image.get_rect(topleft=[0, 0])
 
 sprite_list = pygame.sprite.LayeredUpdates()
 
@@ -1422,7 +1423,7 @@ def main():
             menu_manager.close_active_menu()
 
         # Game area is drawn on its own surface so the interaction menu is completely separate.
-        game_surface.fill((0, 0, 0))
+        # game_surface.fill((0, 0, 0))
         game_surface.blit(BackGround.image, BackGround.rect)
         draw_pickup_area(game_surface, person.rect.center, PLAYER_PICKUP_RADIUS)
         pygame.draw.rect(game_surface, (255, 0, 0), (600, 0, 600, 600), width=2, border_radius=-1)
@@ -1436,7 +1437,7 @@ def main():
         draw_bottom_interaction_menu(hud_surface, bottom_player_buttons, bottom_robot_buttons)
         agent.draw_choice_buttons(hud_surface)
 
-        screen.fill((0, 0, 0))
+        # screen.fill((0, 0, 0))
         screen.blit(game_surface, GAME_VIEW_RECT.topleft)
         screen.blit(hud_surface, INTERACTION_MENU_RECT.topleft)
         menu_manager.display()

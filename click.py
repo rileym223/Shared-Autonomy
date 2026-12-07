@@ -903,7 +903,7 @@ def can_place_item(item, sprite_group) -> bool:
     return not get_unsatisfied_prerequisites(item, sprite_group)
 
  
-screen = pygame.display.set_mode((1500, 840))
+screen = pygame.display.set_mode((1500, 840), pygame.RESIZABLE)
 PLAYER_BOUNDS = pygame.Rect(0, 0, 1200, 800)
 
 try:
